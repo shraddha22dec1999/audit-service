@@ -28,10 +28,16 @@ public class AuditController {
         }
     }
 
-    /** Called by the other services. Not exposed through the gateway. */
+    /** Called by the other services through the BFF. Browsers cannot reach /internal paths. */
     @PostMapping("/internal/audit")
     public EntryView append(@Valid @RequestBody AppendRequest r) {
         return EntryView.of(service.append(r.actor(), r.action(), r.requestId(), r.message()));
+    }
+
+    /** Called by the request service (through the BFF) to show a request's activity. */
+    @GetMapping("/internal/audit")
+    public List<EntryView> forRequest(@RequestParam String requestId) {
+        return service.search(null, requestId, null, null).stream().map(EntryView::of).toList();
     }
 
     @GetMapping("/api/v1/audit")
