@@ -16,15 +16,22 @@ public class AuditService {
         this.repo = repo;
     }
 
-    /** Appends one entry. Synchronized so two writers cannot both extend the same previous hash. */
+    /**
+     * Appends one entry, unless an entry for {@code eventId} already exists (Kafka delivers at
+     * least once). Returns null for such a duplicate. Synchronized so two writers cannot both
+     * extend the same previous hash.
+     */
     @Transactional
-    public synchronized AuditEntry append(String actor, String action, String requestId, String message) {
+    public synchronized AuditEntry append(String eventId, String actor, String action, String requestId, String message) {
+        if (eventId != null && repo.existsByEventId(eventId)) {
+            return null;
+        }
         AuditEntry last = repo.findTopByOrderBySeqDesc();
         String prev = last == null ? HashChain.GENESIS : last.hash;
         Instant now = Instant.now().truncatedTo(ChronoUnit.MILLIS);
         String rid = requestId == null ? "" : requestId;
         String hash = HashChain.hash(prev, now, actor, action, rid, message);
-        return repo.save(new AuditEntry(now, actor, action, rid, message, prev, hash));
+        return repo.save(new AuditEntry(eventId, now, actor, action, rid, message, prev, hash));
     }
 
     public List<AuditEntry> search(String actor, String requestId, Instant from, Instant to) {

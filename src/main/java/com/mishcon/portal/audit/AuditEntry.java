@@ -18,10 +18,14 @@ public class AuditEntry {
     String message;
     String prevHash;
     String hash;
+    /** The Kafka event this line came from. Unique, so a redelivered event is not written twice. */
+    @Column(unique = true)
+    String eventId;
 
     protected AuditEntry() {}
 
-    AuditEntry(Instant time, String actor, String action, String requestId, String message, String prevHash, String hash) {
+    AuditEntry(String eventId, Instant time, String actor, String action, String requestId, String message, String prevHash, String hash) {
+        this.eventId = eventId;
         this.time = time;
         this.actor = actor;
         this.action = action;

@@ -1,7 +1,5 @@
 package com.mishcon.portal.audit;
 
-import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotBlank;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -19,19 +17,11 @@ public class AuditController {
         this.service = service;
     }
 
-    public record AppendRequest(@NotBlank String actor, @NotBlank String action, String requestId, @NotBlank String message) {}
-
     public record EntryView(long seq, Instant time, String actor, String action, String requestId, String message,
                             String prevHash, String hash) {
         static EntryView of(AuditEntry e) {
             return new EntryView(e.seq, e.time, e.actor, e.action, e.requestId, e.message, e.prevHash, e.hash);
         }
-    }
-
-    /** Called by the other services through the BFF. Browsers cannot reach /internal paths. */
-    @PostMapping("/internal/audit")
-    public EntryView append(@Valid @RequestBody AppendRequest r) {
-        return EntryView.of(service.append(r.actor(), r.action(), r.requestId(), r.message()));
     }
 
     /** Called by the request service (through the BFF) to show a request's activity. */
