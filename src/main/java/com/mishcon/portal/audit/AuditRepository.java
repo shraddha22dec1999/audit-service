@@ -9,6 +9,8 @@ import org.springframework.data.repository.query.Param;
 public interface AuditRepository extends JpaRepository<AuditEntry, Long> {
     AuditEntry findTopByOrderBySeqDesc();
 
+    boolean existsByEventId(String eventId);
+
     List<AuditEntry> findAllByOrderBySeqAsc();
 
     @Query("""

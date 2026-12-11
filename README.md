@@ -3,7 +3,9 @@
 Append-only, hash-chained audit log with verify, CSV export and counts. Part of the self service portal. Runs on port 8084.
 
 The UI never calls this service directly: every call comes through the BFF
-(`self-service-portal`). Other services call `POST /internal/audit` and `GET /internal/audit?requestId=` through the BFF.
+(`self-service-portal`). Entries arrive as events on the Kafka topic `portal.audit` (from every service and the BFF); redelivered
+events are dropped by `eventId`. The request service reads `GET /internal/audit?requestId=` through the BFF.
+Needs Kafka: `KAFKA_BOOTSTRAP_SERVERS` (default `localhost:9092`).
 
 ## Build and run
 
