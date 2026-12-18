@@ -10,6 +10,8 @@ public class AuditEntry {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     Long seq;
+    @Column(unique = true, length = 64)
+    String eventId;
     Instant time;
     String actor;
     String action;
@@ -21,7 +23,9 @@ public class AuditEntry {
 
     protected AuditEntry() {}
 
-    AuditEntry(Instant time, String actor, String action, String requestId, String message, String prevHash, String hash) {
+    AuditEntry(String eventId, Instant time, String actor, String action, String requestId, String message,
+               String prevHash, String hash) {
+        this.eventId = eventId;
         this.time = time;
         this.actor = actor;
         this.action = action;

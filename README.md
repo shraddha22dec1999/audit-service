@@ -26,4 +26,6 @@ To run the whole portal locally, use `docker compose up --build -d` in `../self-
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| (none) | | The `docker` profile reads `DB_HOST`, `DB_USER`, `DB_PASSWORD` for PostgreSQL |
+| `DB_HOST` | `localhost` | PostgreSQL host |
+| `DB_USER` / `DB_PASSWORD` | `portal` | PostgreSQL credentials |
+| `DEMO_DATA_ENABLED` | `false` | Seed sample request lifecycle audit entries when the database is empty |

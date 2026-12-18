@@ -4,15 +4,21 @@ spring:
   application:
     name: audit-service
   datasource:
-    url: jdbc:h2:mem:audit;DB_CLOSE_DELAY=-1
-    username: sa
-    password: ""
+    url: jdbc:postgresql://${DB_HOST:localhost}:5432/audit
+    username: ${DB_USER:portal}
+    password: ${DB_PASSWORD:portal}
   jpa:
     hibernate:
       ddl-auto: update
     open-in-view: false
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: audit-service
+      auto-offset-reset: latest
+portal:
+  demo-data:
+    enabled: ${DEMO_DATA_ENABLED:false}
 management:
   endpoints:
     web:
@@ -23,12 +29,3 @@ management:
       probes:
         enabled: true
       show-details: always
----
-spring:
-  config:
-    activate:
-      on-profile: docker
-  datasource:
-    url: jdbc:postgresql://${DB_HOST:postgres}:5432/audit
-    username: ${DB_USER:portal}
-    password: ${DB_PASSWORD:portal}
