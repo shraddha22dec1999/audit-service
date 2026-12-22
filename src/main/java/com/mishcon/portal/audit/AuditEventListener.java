@@ -17,27 +17,26 @@ import org.springframework.stereotype.Component;
 class AuditEventListener {
     private static final Logger log = LoggerFactory.getLogger(AuditEventListener.class);
 
-    private final AuditService service;
+    private final AuditService audit;
     private final ObjectMapper json;
 
-    AuditEventListener(AuditService service, ObjectMapper json) {
-        this.service = service;
+    AuditEventListener(AuditService audit, ObjectMapper json) {
+        this.audit = audit;
         this.json = json;
     }
 
     @KafkaListener(topics = Topics.AUDIT)
     void on(String payload) throws JsonProcessingException {
-        AuditEvent e = json.readValue(payload, AuditEvent.class);
-        if (blank(e.actor()) || blank(e.action()) || blank(e.message())) {
-            log.warn("Dropping audit event {} without actor, action or message", e.eventId());
+        AuditEvent event = json.readValue(payload, AuditEvent.class);
+        if (event.eventId() == null || event.eventId().isBlank() || event.occurredAt() == null
+                || blank(event.actor()) || blank(event.action()) || blank(event.message())) {
+            log.warn("Dropping audit event {} with incomplete fields", event.eventId());
             return;
         }
-        if (service.append(e.eventId(), e.actor(), e.action(), e.requestId(), e.message()) == null) {
-            log.debug("Audit event {} already written", e.eventId());
-        }
+        audit.append(event);
     }
 
-    private static boolean blank(String s) {
-        return s == null || s.isBlank();
+    private static boolean blank(String value) {
+        return value == null || value.isBlank();
     }
 }

@@ -16,22 +16,29 @@ public class AuditService {
         this.repo = repo;
     }
 
-    /**
-     * Appends one entry, unless an entry for {@code eventId} already exists (Kafka delivers at
-     * least once). Returns null for such a duplicate. Synchronized so two writers cannot both
-     * extend the same previous hash.
-     */
+    /** Appends one entry now. Synchronized so two writers cannot both extend the same previous hash. */
     @Transactional
-    public synchronized AuditEntry append(String eventId, String actor, String action, String requestId, String message) {
-        if (eventId != null && repo.existsByEventId(eventId)) {
-            return null;
+    public synchronized AuditEntry append(String actor, String action, String requestId, String message) {
+        return append(null, Instant.now(), actor, action, requestId, message);
+    }
+
+    /** Stores a Kafka event once, even when the broker redelivers it. */
+    @Transactional
+    public synchronized AuditEntry append(com.mishcon.portal.common.events.AuditEvent event) {
+        AuditEntry existing = repo.findByEventId(event.eventId()).orElse(null);
+        if (existing != null) {
+            return existing;
         }
+        return append(event.eventId(), event.occurredAt(), event.actor(), event.action(), event.requestId(), event.message());
+    }
+
+    private AuditEntry append(String eventId, Instant time, String actor, String action, String requestId, String message) {
         AuditEntry last = repo.findTopByOrderBySeqDesc();
         String prev = last == null ? HashChain.GENESIS : last.hash;
-        Instant now = Instant.now().truncatedTo(ChronoUnit.MILLIS);
+        Instant occurredAt = time.truncatedTo(ChronoUnit.MILLIS);
         String rid = requestId == null ? "" : requestId;
-        String hash = HashChain.hash(prev, now, actor, action, rid, message);
-        return repo.save(new AuditEntry(eventId, now, actor, action, rid, message, prev, hash));
+        String hash = HashChain.hash(prev, occurredAt, actor, action, rid, message);
+        return repo.save(new AuditEntry(eventId, occurredAt, actor, action, rid, message, prev, hash));
     }
 
     public List<AuditEntry> search(String actor, String requestId, Instant from, Instant to) {
