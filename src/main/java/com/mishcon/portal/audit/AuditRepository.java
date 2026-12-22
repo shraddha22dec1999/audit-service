@@ -2,6 +2,7 @@ package com.mishcon.portal.audit;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -9,7 +10,7 @@ import org.springframework.data.repository.query.Param;
 public interface AuditRepository extends JpaRepository<AuditEntry, Long> {
     AuditEntry findTopByOrderBySeqDesc();
 
-    boolean existsByEventId(String eventId);
+    Optional<AuditEntry> findByEventId(String eventId);
 
     List<AuditEntry> findAllByOrderBySeqAsc();
 
